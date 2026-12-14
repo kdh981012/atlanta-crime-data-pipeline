@@ -1,0 +1,114 @@
+IncidentNumber,ReportDate,Day_of_the_week,NIBRS_Offense,NIBRS_Bucket,FireArmInvolved,Zone,NhoodName,StreetAddress
+263462002,1797224160000,Saturday,Theft From Motor Vehicle,Theft From Auto,no,Zone 2,Lenox,3345 AROUND LENOX RD NE
+263472100,1797223500000,Sunday,Fondling,Sex Offenses,no,Zone 6,Reynoldstown,975 MEMORIAL DR SE
+263471648,1797222900000,Sunday,Motor Vehicle Theft,Auto Theft,no,Zone 6,Sweet Auburn,364 AUBURN AVE NE
+263470369,1797222660000,Sunday,Motor Vehicle Theft,Auto Theft,no,Zone 4,Fort Valley,1935 ALISON CT SW
+263472219,1797222600000,Sunday,Disorderly Conduct,All Other Offenses,no,Zone 3,Mechanicsville,181 RALPH D ABERNATHY BLVD SW
+263472181,1797221100000,Sunday,Destruction/Damage/Vandalism of Property,Damage to Property,no,Zone 4,Wilson Mill Meadows,490 WILSON MILL RD SW
+263472181,1797221100000,Sunday,Burglary/Breaking & Entering,Burglary,no,Zone 4,Wilson Mill Meadows,490 WILSON MILL RD SW
+263471978,1797220020000,Sunday,All Other Offenses,All Other Offenses,no,Zone 1,Brookview Heights,2685 DONALD LEE HOLLOWELL PKWY NW
+263471595,1797219720000,Sunday,Motor Vehicle Theft,Auto Theft,no,Zone 4,Fairburn Mays,415 FAIRBURN RD SW
+263471708,1797218820000,Sunday,Statutory Rape,Sex Offenses,no,Zone 3,Pittsburgh,765 MCDANIEL ST SW
+263471854,1797218640000,Sunday,Robbery,Robbery,no,Zone 2,Lindridge/Martin Manor,2350 CHESHIRE BRIDGE RD NE
+263471966,1797217800000,Sunday,Aggravated Assault,Aggravated Assault,no,Zone 4,Adamsville,3604 BAKERS FERRY RD SW
+263391612,1797217440000,Saturday,Driving Under the Influence,All Other Offenses,no,Zone 5,Downtown,90 ELLIS ST NE
+263471357,1797217200000,Sunday,Shoplifting,Shoplifting,no,Zone 1,Collier Heights,2750 DONALD LEE HOLLOWELL PKWY NW
+263471464,1797217020000,Sunday,All Other Offenses,All Other Offenses,no,Zone 1,,3201 MARTIN LUTHER KING JR DR NW
+263471556,1797216900000,Saturday,All Other Offenses,All Other Offenses,no,Zone 4,Harland Terrace,3050 MARTIN LUTHER KING JR DR SW
+263471920,1797216480000,Sunday,All Other Larceny,All Other Larceny,no,Zone 3,Hammond Park,2947 METROPOLITAN PKWY SW
+263471438,1797216180000,Sunday,All Other Offenses,All Other Offenses,no,Zone 1,,3201 MARTIN LUTHER KING JR DR NW
+263471266,1797215880000,Friday,Theft From Building,All Other Larceny,no,Zone 6,Morningside/Lenox Park,1406 MONROE DR NE
+263471759,1797215820000,Sunday,Simple Assault,Assault Offenses,no,Zone 4,Venetian Hills,1386 LORENZO DR SW
+263471947,1797215520000,Sunday,Aggravated Assault,Aggravated Assault,yes,Zone 4,Audobon Forest,675 FLAMINGO DR SW
+263478115,1797214140000,Friday,All Other Larceny,All Other Larceny,no,Airport,,6000 N TERMINAL PKWY
+263471943,1797213720000,Sunday,Simple Assault,Assault Offenses,no,Zone 4,,1689 STANTON RD SW
+263471774,1797213360000,Sunday,All Other Offenses,All Other Offenses,no,Zone 6,Reynoldstown,169 MORELAND AVE SE
+263471693,1797211200000,Sunday,Destruction/Damage/Vandalism of Property,Damage to Property,no,Zone 3,Lakewood Heights,1723 LAKEWOOD AVE SE
+263471904,1797210720000,Sunday,Drug/Narcotic Violations,Drug/Narcotic Offenses,no,Zone 5,Castleberry Hill,263 WALKER ST SW
+263478107,1797210420000,Friday,All Other Larceny,All Other Larceny,no,Airport,,6000 N TERMINAL PKWY
+263471571,1797209760000,Sunday,All Other Larceny,All Other Larceny,no,Zone 6,Reynoldstown,777 MEMORIAL DR SE
+263471654,1797209760000,Sunday,All Other Offenses,All Other Offenses,no,Zone 4,West End,785 LEE ST SW
+263461551,1797209700000,Saturday,Aggravated Assault,Aggravated Assault,no,Zone 5,Downtown,200 EDGEWOOD AVE NE
+263471812,1797207900000,Thursday,Burglary/Breaking & Entering,Burglary,no,Zone 3,Glenrose Heights,183 MOUNT ZION RD SE
+263471627,1797207720000,Saturday,Theft From Motor Vehicle,Theft From Auto,no,Zone 6,Kirkwood,1631 STANWOOD AVE SE
+263471639,1797206820000,Sunday,Theft From Motor Vehicle,Theft From Auto,no,Zone 5,Midtown,1000 SPRING ST NW
+263471685,1797206700000,Sunday,All Other Larceny,All Other Larceny,no,Zone 3,Peoplestown,55 MILTON AVE SE
+263478104,1797204540000,Friday,All Other Larceny,All Other Larceny,no,Airport,,6000 N TERMINAL PKWY
+263471544,1797203760000,Sunday,All Other Larceny,All Other Larceny,no,Zone 5,Downtown,255 COURTLAND ST NE
+263471541,1797202980000,Sunday,All Other Larceny,All Other Larceny,no,Zone 4,Adams Park,1717 CENTRA VILLA DR SW
+263471488,1797202740000,Sunday,All Other Larceny,All Other Larceny,no,Zone 5,Midtown,930 SPRING ST NW
+263471355,1797202260000,Saturday,Intimidation,Assault Offenses,no,Zone 3,Rebel Valley Forest,916 REDFORD DR SE
+263471355,1797202260000,Saturday,Simple Assault,Assault Offenses,no,Zone 3,Rebel Valley Forest,916 REDFORD DR SE
+263471519,1797198720000,Saturday,Theft From Motor Vehicle,Theft From Auto,no,Zone 5,Marietta Street Artery,826 MARIETTA ST NW
+263471293,1797198480000,Sunday,Drug/Narcotic Violations,Drug/Narcotic Offenses,no,Zone 5,Downtown,110 MITCHELL ST SW
+263478079,1797198480000,Sunday,All Other Larceny,All Other Larceny,no,Airport,,6000 S TERMINAL PKWY
+263471441,1797198360000,Sunday,Shoplifting,Shoplifting,no,Zone 5,Atlantic Station,260 18TH ST NW
+263471516,1797197760000,Sunday,Drug/Narcotic Violations,Drug/Narcotic Offenses,no,,,3668 MARKETPLACE BLVD
+263471223,1797197640000,Saturday,Motor Vehicle Theft,Auto Theft,no,Zone 5,Downtown,98 CONE ST NW
+263471421,1797197580000,Sunday,Destruction/Damage/Vandalism of Property,Damage to Property,no,Zone 6,East Atlanta,1258 PORTLAND AVE SE
+263471446,1797197580000,Friday,All Other Larceny,All Other Larceny,no,Zone 4,Campbellton Road,2154 CAMPBELLTON RD SW
+263471248,1797196200000,Sunday,Trespass of Real Property,All Other Offenses,no,Zone 1,Atlanta University Center,137 WALNUT ST SW
+263471288,1797194100000,Saturday,All Other Larceny,All Other Larceny,no,Zone 5,Marietta Street Artery,907 MARIETTA ST NW
+263471277,1797192960000,Sunday,All Other Larceny,All Other Larceny,no,Zone 1,Historic Westin Heights/Bankhead,950 NEAL ST NW
+263471277,1797192960000,Sunday,Simple Assault,Assault Offenses,no,Zone 1,Historic Westin Heights/Bankhead,950 NEAL ST NW
+263461414,1797192720000,Saturday,Shoplifting,Shoplifting,no,Zone 5,Atlantic Station,230 18TH ST NW
+263471153,1797192720000,Sunday,All Other Offenses,All Other Offenses,no,Zone 4,Harland Terrace,2576 MARTIN LUTHER KING JR DR SW
+263471305,1797192420000,Sunday,Destruction/Damage/Vandalism of Property,Damage to Property,no,Zone 6,Virginia Highland,870 BARNETT ST NE
+263471180,1797192360000,Saturday,Theft of Motor Vehicle Parts or Accessories,Theft From Auto,no,Zone 6,East Atlanta,1331 GLENWOOD AVE SE
+263471181,1797191880000,Sunday,All Other Larceny,All Other Larceny,no,Zone 6,Reynoldstown,777 MEMORIAL DR SE
+263471145,1797190920000,Sunday,Shoplifting,Shoplifting,no,Zone 3,Perkerson,387 CLEVELAND AVE SW
+263471063,1797190620000,Sunday,Simple Assault,Assault Offenses,no,Zone 4,Campbellton Road,1975 PLAZA LN SW
+263471063,1797190620000,Sunday,All Other Larceny,All Other Larceny,no,Zone 4,Campbellton Road,1975 PLAZA LN SW
+263471072,1797190620000,Sunday,Motor Vehicle Theft,Auto Theft,no,Zone 5,Midtown,736 PEACHTREE ST NE
+263471193,1797189900000,Sunday,Shoplifting,Shoplifting,no,Zone 4,West End,1165 RALPH D ABERNATHY BLVD SW
+263471032,1797188400000,Sunday,Simple Assault,Assault Offenses,no,Zone 2,Lindbergh/Morosgo,2400 PARKLAND DR NE
+263471067,1797188400000,Sunday,All Other Offenses,All Other Offenses,no,Zone 1,Collier Heights,369 WATERFORD RD NW
+263470988,1797188280000,Sunday,Shoplifting,Shoplifting,no,Zone 4,Princeton Lakes,3755 CARMIA DR SW
+263471071,1797188280000,Sunday,All Other Larceny,All Other Larceny,no,Zone 3,Peoplestown,56 ORMOND ST SW
+263470923,1797185580000,Saturday,Theft From Motor Vehicle,Theft From Auto,no,Zone 5,Midtown,48 13TH ST NE
+263470899,1797185400000,Sunday,Drug/Narcotic Violations,Drug/Narcotic Offenses,no,Zone 4,Venetian Hills,1428 CENTRA VILLA DR SW
+263470964,1797184620000,Saturday,Destruction/Damage/Vandalism of Property,Damage to Property,no,Zone 3,Peoplestown,1184 HANK AARON DR SE
+263471045,1797183900000,Sunday,All Other Larceny,All Other Larceny,no,Zone 5,Midtown,700 PIEDMONT AVE NE
+263470806,1797181200000,Tuesday,Credit Card/Automated Teller Machine Fraud,Fraud Offenses,no,Zone 3,Summerhill,60 ORMOND ST SE
+263470985,1797181200000,Saturday,Destruction/Damage/Vandalism of Property,Damage to Property,no,Zone 1,Center Hill,2585 HOOD AVE NW
+263408052,1797180300000,Sunday,All Other Offenses,All Other Offenses,no,Airport,,6011 S TERMINAL PKWY
+263470884,1797180000000,Saturday,Wire Fraud,Fraud Offenses,no,Zone 2,Lindridge/Martin Manor,2353 CHESHIRE BRIDGE RD NE
+263408036,1797179520000,Sunday,All Other Offenses,All Other Offenses,no,Airport,,6011 S TERMINAL PKWY
+263470960,1797179400000,Saturday,Burglary/Breaking & Entering,Burglary,no,Zone 4,Peyton Forest,589 FIELDING LN SW
+263470887,1797178740000,Sunday,Destruction/Damage/Vandalism of Property,Damage to Property,no,Zone 2,North Buckhead,3332 PEACHTREE RD NE
+263471039,1797178440000,Sunday,All Other Offenses,All Other Offenses,no,Zone 2,Margaret Mitchell,2632 MARGARET MITCHELL DR NW
+263470941,1797178020000,Saturday,Motor Vehicle Theft,Auto Theft,no,Zone 1,Collier Heights,2798 PEEK RD NW
+263470754,1797174300000,Saturday,Motor Vehicle Theft,Auto Theft,no,Zone 5,Downtown,222 PINE ST NW
+263408033,1797170580000,Sunday,All Other Offenses,All Other Offenses,no,Airport,,6011 S TERMINAL PKWY
+263462072,1797170400000,Saturday,Intimidation,Assault Offenses,no,Zone 3,Perkerson,516 POMONA CIR SW
+263470499,1797169800000,Sunday,Simple Assault,Assault Offenses,no,Zone 4,Arlington Estates,2380 COLORADO TRL SW
+263470567,1797168660000,Sunday,Destruction/Damage/Vandalism of Property,Damage to Property,no,Zone 1,Vine City,55 MAPLE ST NW
+263460268,1797166920000,Saturday,Driving Under the Influence,All Other Offenses,no,Zone 3,Polar Rock,N/A
+263470501,1797166740000,Saturday,Motor Vehicle Theft,Auto Theft,no,Zone 5,Downtown,369 CENTENNIAL OLYMPIC PARK DR NW
+263470529,1797166740000,Sunday,All Other Larceny,All Other Larceny,no,Zone 2,Lindridge/Martin Manor,2535 CHANTILLY DR NE
+263470296,1797165240000,Sunday,Simple Assault,Assault Offenses,no,Zone 5,Downtown,201 COURTLAND ST NE
+263470616,1797162840000,Sunday,Trespass of Real Property,All Other Offenses,no,Zone 1,Washington Park,80 JOSEPH E LOWERY BLVD NW
+263470450,1797158400000,Sunday,Destruction/Damage/Vandalism of Property,Damage to Property,no,Zone 2,Cross Creek,82 LA RUE PL NW
+263470403,1797158340000,Sunday,Simple Assault,Assault Offenses,no,Zone 1,Grove Park,750 N EVELYN PL NW
+263470053,1797156900000,Sunday,Driving Under the Influence,All Other Offenses,no,Zone 6,Edgewood,1458 MEMORIAL DR SE
+263470466,1797156900000,Sunday,Destruction/Damage/Vandalism of Property,Damage to Property,no,Zone 2,Underwood Hills,1778 ELLSWORTH INDUSTRIAL BLVD NW
+263470327,1797156420000,Saturday,Theft From Motor Vehicle,Theft From Auto,no,,,13 BRISTOL LN
+263470207,1797156000000,Sunday,Theft From Motor Vehicle,Theft From Auto,no,Zone 2,South Tuxedo Park,77 W PACES FERRY RD NW
+263470062,1797155520000,Sunday,Driving Under the Influence,All Other Offenses,no,Zone 5,Downtown,N/A
+263470297,1797154920000,Sunday,All Other Offenses,All Other Offenses,no,Zone 4,Fort Valley,1935 ALISON CT SW
+263470365,1797154500000,Sunday,Theft From Motor Vehicle,Theft From Auto,no,Zone 6,Sweet Auburn,N/A
+263470089,1797154320000,Sunday,Drug/Narcotic Violations,Drug/Narcotic Offenses,no,Zone 4,Campbellton Road,N/A
+263470427,1797154200000,Sunday,Driving Under the Influence,All Other Offenses,no,Zone 5,Downtown,N/A
+263461941,1797154080000,Saturday,Theft From Motor Vehicle,Theft From Auto,no,Zone 2,North Buckhead,3368 PEACHTREE RD NE
+263470282,1797153960000,Sunday,All Other Offenses,All Other Offenses,no,Zone 4,Harland Terrace,275 PEYTON PL SW
+263470303,1797150600000,Sunday,Destruction/Damage/Vandalism of Property,Damage to Property,no,Zone 3,South Atlanta,81 MARTIN AVE SE
+263470030,1797149220000,Sunday,Aggravated Assault,Aggravated Assault,no,Zone 1,Historic Westin Heights/Bankhead,1211 JOSEPH E BOONE BLVD NW
+263470030,1797149220000,Sunday,Disorderly Conduct,All Other Offenses,no,Zone 1,Historic Westin Heights/Bankhead,1211 JOSEPH E BOONE BLVD NW
+263471764,1797148800000,Sunday,Motor Vehicle Theft,Auto Theft,no,Zone 4,,N/A
+263418123,1797148020000,Monday,All Other Offenses,All Other Offenses,no,Airport,,6000 N TERMINAL PKWY
+263470123,1797147720000,Sunday,Curfew/Loitering/Vagrancy Violations,All Other Offenses,no,Zone 1,Vine City,616 JOSEPH E BOONE BLVD
+263470208,1797145260000,Saturday,Theft From Motor Vehicle,Theft From Auto,no,Zone 2,Underwood Hills,1790 HOWELL MILL RD NW
+263470042,1797141480000,Sunday,All Other Offenses,All Other Offenses,no,Zone 6,Old Fourth Ward,525 PARKWAY DR NE
+263328102,1797138240000,Saturday,All Other Offenses,All Other Offenses,no,Airport,,2600 MAYNARD H JACKSON JR BLVD
+263462056,1797138000000,Saturday,Simple Assault,Assault Offenses,no,Zone 1,Atlanta University Center,868 PARSONS ST SW
+263472169,1797138000000,Sunday,All Other Larceny,All Other Larceny,no,Zone 3,Summerhill,106 ORMOND ST SE
