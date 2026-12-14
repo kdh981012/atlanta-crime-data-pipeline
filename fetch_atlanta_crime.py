@@ -27,8 +27,8 @@ def fetch_atlanta_crime():
     start_utc = start_local.astimezone(timezone.utc)
     end_utc = end_local.astimezone(timezone.utc)
 
-    # API Pagination (한 번에 50줄만)
-    page_size = 50
+    # API Pagination  
+    page_size = 2000
     offset = 0
     all_records = []
 

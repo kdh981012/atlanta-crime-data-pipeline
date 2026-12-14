@@ -169,7 +169,7 @@ https://opendata.atlantapd.org/
 - 분석 목적에 따라 기준 컬럼 다르게 사용
 
 | 분석 목적 | 기준 컬럼 |
-| --- | --- | 
+| --- | --- |
 |일별 범죄 신고 건수 |	ReportDate |
 |실제 범죄 발생 추이 |	OccurredFromDate 등 |
 |신고까지 걸린 시간	| ReportDate와 발생일 비교 |
