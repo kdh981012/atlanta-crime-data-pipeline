@@ -167,6 +167,7 @@ https://opendata.atlantapd.org/
 - ReportDate와 실제 사건 발생일을 구분하여 분석 
 - ReportDate 기반 Watermark만으로는 과거 데이터의 변경 및 지연 유입을 완전히 감지할 수 없으므로 Lookback Window 및 Reconciliation을 고려 
 - 분석 목적에 따라 기준 컬럼 다르게 사용
+
 | 분석 목적 | 기준 컬럼 |
 | --- | --- | 
 |일별 범죄 신고 건수 |	ReportDate |
