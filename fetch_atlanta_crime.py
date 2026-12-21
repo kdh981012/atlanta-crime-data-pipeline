@@ -11,6 +11,9 @@ from pathlib import Path
 import time # Retry 전 대기 시간 적용
 import random # Jitter 적용
 
+import logging # 로그 기록 및 관리 
+import traceback # 오류 발생 경로 기록
+
 # Configuration 
 url = "https://services3.arcgis.com/Et5Qfajgiyosiw4d/ArcGIS/rest/services/OpenDataWebsite_Crime_view/FeatureServer/0/query"
 # 5.1 Data Ingestion Dynamic Parameter
@@ -19,7 +22,7 @@ atlanta_tz = ZoneInfo("America/New_York") # Atlanta 현지 시간대 설정
 page_size = 2000 # API 호출 1회당 요청할 최대 레코드 수 
 timeout = 10 # API 연결 및 응답 대기 제한 시간 (초)
 # 5.3 OBJECTID & Record Key Validation 
-record_key = "OBJECTID" # 원본 케로드 식별 및 중복 검증 기준 컬럼 
+record_key = "OBJECTID" # 원본 레코드 식별 및 중복 검증 기준 컬럼 
 # 5.4 Watermark 
 base_dir = Path(__file__).resolve().parent # 현재 Python 스크립트가 위치한 디렉토리
 watermark_file = base_dir / "watermark.json" # 마지막 성공 수집 종료 시점 저장 파일
@@ -31,6 +34,13 @@ max_retries = 3 # 최초 호출 실패 후 최대 재시도 횟수
 initial_delay = 1 # 최초 재시도 대기 시간 (초)
 retry_status_codes = {429, 500, 502, 503, 504} # 재시도할 HTTP 오류
 non_retry_status_codes = {400, 401, 403, 404} # 즉시 실패 처리할 HTTP 오류
+# 5.7 Structured Logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(message)s"
+)
+logger = logging.getLogger(__name__)
+
 
 # 5.1 Date Ingestion Dynamic Parameter
 def get_date_range(target_date=None):
@@ -89,19 +99,27 @@ def fetch_atlanta_crime(start_utc, end_utc):
         
         data = response.json()
 
-        # ArcGIS reponse Error
+        # ArcGIS Response Error
         if "error" in data: # 응답은 왔는데 안에 에러 담겨 있는 경우
-            print(f"Response Error: {data['error']}")
+            log_event(
+                logging.ERROR,
+                "arcgis_response_error",
+                error=data["error"]
+            )
             return None
         
         # Extract Records
         features = data["features"]
         records = [f["attributes"] for f in features]
         
-        # Pagination Information 
-        print("Offset:", offset)
-        print("exceededTransferLimit:", data.get("exceededTransferLimit"))
-        print("Rows:", len(data["features"]))
+        # Pagination Information
+        log_event(
+            logging.INFO,
+            "pagination_completed",
+            offset=offset,
+            row_count=len(data["features"]),
+            exceeded_transfer_limit=data.get("exceededTransferLimit", False)
+        )
 
         # Append Records
         all_records.extend(records)
@@ -128,7 +146,12 @@ def validate_record_key(df):
     if df[record_key].duplicated().any():
         raise ValueError("Duplicate Record Key detected")
 
-    print("Reocrd Key validation passed")
+    log_event(
+        logging.INFO,
+        "record_key_validation_passed",
+        record_key=record_key,
+        row_count=len(df)
+    )
 
 # 5.4 Incremental Ingestion & Watermark 
 def load_watermark():
@@ -152,9 +175,13 @@ def save_watermark(end_utc):
     with open(watermark_file, "w") as f:
         json.dump(data, f, indent=4)
 
-    print("Watermark saved: ", end_utc)
+    log_event(
+        logging.INFO,
+        "watermark_saved",
+        end_utc=end_utc
+    )
 
-# 5.6 Retry & Expotential Backoff
+# 5.6 Retry & Exponential Backoff
 def request_with_retry(params):
     for attempt in range(max_retries + 1):
         try:
@@ -170,27 +197,45 @@ def request_with_retry(params):
 
             # Non-Retryable HTTP Error
             elif response.status_code in non_retry_status_codes:
-                print(f"Non-Retryable HTTP Error: {response.status_code}")
+                log_event(
+                    logging.ERROR,
+                    "non_retryable_http_error",
+                    status_code=response.status_code
+                )
                 return None
 
             # Retryable HTTP Error
             elif response.status_code in retry_status_codes:
-                print(f"Retryable HTTP Error: {response.status_code}")
+                log_event(
+                    logging.WARNING,
+                    "retryable_http_error",
+                    status_code=response.status_code
+                )
 
             # Other HTTP Error
             else:
-                print(f"Unexpected HTTP Error: {response.status_code}")
+                log_event(
+                    logging.ERROR,
+                    "unexpected_http_error",
+                    status_code=response.status_code
+                )
                 return None
 
         except requests.exceptions.ConnectionError:
-            print("Network Connection Fail")
+            log_event(logging.WARNING, "network_connection_failed")
+
         except requests.exceptions.Timeout:
-            print("Timeout")
+            log_event(logging.WARNING, "request_timeout")
 
 
         # Maximum Retry Check 
         if attempt == max_retries:
-            print("Maximum retires exceeded")
+            log_event(
+                logging.ERROR,
+                "maximum_retries_exceeded",
+                max_retries=max_retries,
+                offset=params["resultOffset"]
+            )
             return None
 
         # Exponential Backoff & Jitter
@@ -198,9 +243,26 @@ def request_with_retry(params):
         jitter = random.uniform(0, 1) # 무작위 대기 시간 
         wait_time = delay + jitter
 
-        print(f"Retry {attempt + 1}/{max_retries} in {wait_time: .2f} seconds")
+        log_event(
+            logging.WARNING,
+            "api_retry",
+            attempt=attempt + 1,
+            max_retries=max_retries,
+            wait_seconds=round(wait_time, 2),
+            offset=params["resultOffset"]
+        )
         time.sleep(wait_time)
 
+# 5.7 Structured Logging
+def log_event(level, event, **kwargs):
+    log_data = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "level": logging.getLevelName(level),
+        "event": event,
+        **kwargs
+    }
+
+    logger.log(level, json.dumps(log_data, default=str))
 
 # Main 
 def main():
@@ -209,42 +271,59 @@ def main():
 
     # 5.4 Load Watermark 
     last_watermark = load_watermark()
-    print("Loaded Watermark:", last_watermark)
+    log_event(
+        logging.INFO,
+        "watermark_loaded",
+        last_watermark=last_watermark
+    )
 
     if last_watermark is not None:
         start_utc = last_watermark
 
     # Check ingestion date range
     if start_utc >= end_utc:
-        print("No new date range to ingest")
+        log_event(logging.INFO, "no_new_date_range")
         return
 
-    # 5.5 Loockback Window
+    # 5.5 Lookback Window
     if last_watermark is not None:
         start_local = last_watermark.astimezone(atlanta_tz) # Watermark 기반 Lookback Window 적용
         start_local = start_local - timedelta(days=lookback_days) # Timezone 및 DST 고려
         start_utc = start_local.astimezone(timezone.utc) # Timezone 및 DST 고려
 
-    print("Start UTC: ", start_utc)
-    print("End UTC: ", end_utc)
+    log_event(
+        logging.INFO,
+        "ingestion_started",
+        start_utc=start_utc,
+        end_utc=end_utc
+    )
 
     # 5.2 API Pagination 
     df = fetch_atlanta_crime(start_utc, end_utc)
 
     # Check ingestion result
     if df is None:
-        print("Failed to ingest data")
-        return 
+        log_event(logging.ERROR, "ingestion_failed")
+        return
+
     elif df.empty:
-        print("No ingested data")    
+        log_event(
+            logging.INFO,
+            "no_ingested_data",
+            row_count=0
+        )
         save_watermark(end_utc)
         return
 
     # 5.3 OBJECTID & Record Key Validation 
     validate_record_key(df)
 
-    print("Reported records: ", len(df))
-    print("Unique Incident Numbers: ", df["IncidentNumber"].nunique())
+    log_event(
+        logging.INFO,
+        "ingestion_completed",
+        row_count=len(df),
+        unique_incident_count=df["IncidentNumber"].nunique()
+    )
 
     # Save ingestion result
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -255,10 +334,38 @@ def main():
     )
 
     df.to_csv(batch_file, index=False)
-    print(f"{batch_file} Saved")
+
+    log_event(
+        logging.INFO,
+        "raw_csv_saved",
+        file_path=batch_file
+    )
 
     # 5.4 Save Watermark 
     save_watermark(end_utc)
 
 if __name__ == "__main__":
-    main()
+    # 5.7 Execution Time
+    start_time = time.perf_counter()
+
+    try:
+        main()
+
+    except Exception as e:
+        log_event(
+            logging.ERROR,
+            "unexpected_ingestion_error",
+            error_type=type(e).__name__,
+            error_message=str(e),
+            traceback=traceback.format_exc()
+        )
+        raise
+
+    finally:
+        execution_time = time.perf_counter() - start_time
+
+        log_event(
+            logging.INFO,
+            "execution_completed",
+            duration_seconds=round(execution_time, 2)
+        )
