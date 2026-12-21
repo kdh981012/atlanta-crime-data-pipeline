@@ -234,7 +234,7 @@ def request_with_retry(params):
                 logging.ERROR,
                 "maximum_retries_exceeded",
                 max_retries=max_retries,
-                offset=params["resultOffset"]
+                offset=params.get("resultOffset")
             )
             return None
 
@@ -249,7 +249,7 @@ def request_with_retry(params):
             attempt=attempt + 1,
             max_retries=max_retries,
             wait_seconds=round(wait_time, 2),
-            offset=params["resultOffset"]
+            offset=params.get("resultOffset")
         )
         time.sleep(wait_time)
 
@@ -298,6 +298,16 @@ def main():
         end_utc=end_utc
     )
 
+    # 5.8 Fetch Expected Record Count
+    expected_count = fetch_record_count(start_utc, end_utc)
+
+    if expected_count is None:
+        log_event(
+            logging.ERROR,
+            "record_count_fetch_failed"
+        )
+        return 
+    
     # 5.2 API Pagination 
     df = fetch_atlanta_crime(start_utc, end_utc)
 
@@ -306,7 +316,11 @@ def main():
         log_event(logging.ERROR, "ingestion_failed")
         return
 
-    elif df.empty:
+    # 5.8 Record Count Validation
+    validate_record_count(expected_count, len(df))
+
+    # Check empty result
+    if df.empty:
         log_event(
             logging.INFO,
             "no_ingested_data",
@@ -314,6 +328,9 @@ def main():
         )
         save_watermark(end_utc)
         return
+
+    # 5.3 OBJECTID & Record Key Validation
+    validate_record_key(df)
 
     # 5.3 OBJECTID & Record Key Validation 
     validate_record_key(df)
@@ -343,6 +360,59 @@ def main():
 
     # 5.4 Save Watermark 
     save_watermark(end_utc)
+
+# 5.8 Ingestion Validation 
+def fetch_record_count(start_utc, end_utc):
+    params = {
+        "where": (
+            f"ReportDate >= TIMESTAMP '{start_utc:%Y-%m-%d %H:%M:%S}' "
+            f"AND ReportDate < TIMESTAMP '{end_utc:%Y-%m-%d %H:%M:%S}' "
+        ), 
+        "returnCountOnly": "true", 
+        "f": "json"
+    }
+    response = request_with_retry(params)
+
+    if response is None:
+        return None
+    data = response.json()
+
+    if "error" in data:
+        log_event(
+            logging.ERROR, 
+            "arcgis_count_response_error", 
+            error=data["error"]
+        )
+        return None 
+
+    expected_count = data["count"]
+
+    log_event(
+        logging.INFO, 
+        "expected_record_count", 
+        expected_count=expected_count
+    )
+    return expected_count
+
+# 5.8 Record Count Validation 
+def validate_record_count(expected_count, actual_count):
+    if expected_count != actual_count:
+        log_event(
+            logging.ERROR,
+            "record_count_mismatch",
+            expected_count=expected_count,
+            actual_count=actual_count,
+            difference=expected_count - actual_count
+        )
+
+        raise ValueError("Record Count mismatch detected")
+
+    log_event(
+        logging.INFO,
+        "record_count_validation_passed",
+        expected_count=expected_count,
+        actual_count=actual_count
+    )
 
 if __name__ == "__main__":
     # 5.7 Execution Time
