@@ -13,10 +13,14 @@ url = "https://services3.arcgis.com/Et5Qfajgiyosiw4d/ArcGIS/rest/services/OpenDa
 atlanta_tz = ZoneInfo("America/New_York")
 page_size = 2000
 timeout = 10
+# 5.3 OBJECTID & Record Key Validation 
 record_key = "OBJECTID"
+# 5.4 Watermark 
 base_dir = Path(__file__).resolve().parent
 watermark_file = base_dir / "watermark.json"
 output_dir = base_dir / "raw"
+# 5.5 Lookback 
+lookback_days = 30
 
 # 5.1 Date Ingestion Dynamic Parameter
 def get_date_range(target_date=None):
@@ -160,6 +164,7 @@ def main():
 
     # 5.4 Load Watermark 
     last_watermark = load_watermark()
+    print("Loaded Watermark:", last_watermark)
 
     if last_watermark is not None:
         start_utc = last_watermark
@@ -168,6 +173,12 @@ def main():
     if start_utc >= end_utc:
         print("No new date range to ingest")
         return
+
+    # 5.5 Loockback Window
+    if last_watermark is not None:
+        start_local = last_watermark.astimezone(atlanta_tz) # Watermark 기반 Lookback Window 적용
+        start_local = start_local - timedelta(days=lookback_days) # Timezone 및 DST 고려
+        start_utc = start_local.astimezone(timezone.utc) # Timezone 및 DST 고려
 
     print("Start UTC: ", start_utc)
     print("End UTC: ", end_utc)

@@ -21,11 +21,13 @@ This project will build a scheduled AWS batch pipeline that turns public Atlanta
 
 ### Design Decisions
 
-- **Incremental ingestion**: Store the last successfully ingested report date (a watermark) and have the next run fetch only records after it. Keep the watermark in S3 or SSM Parameter Store.
-- **Schema change handling**: Detect upstream column changes with a Glue Crawler or Schema Registry and send an alert, so the pipeline does not break silently.
-- **Quarantine storage**: Do not discard rows that fail data quality checks. Write them to a separate S3 path (quarantine) together with the rejection reason.
-- **Partition design**: Document why the pipeline partitions by report month, and compare Athena scan volume before and after the Parquet conversion.
-
+- **Incremental Ingestion**: Use ReportDate as the incremental ingestion column and maintain a watermark representing the end timestamp (UTC) of the last successful ingestion window. Advance the watermark only after successful ingestion, record key validation, and raw data storage, or after a valid empty response. Store the watermark in a local JSON file during development and migrate it to S3 or SSM Parameter Store for AWS deployment.
+- **Lookback Window**: Apply a configurable 30-day lookback window to capture late-arriving records and historical updates. Since the source API does not expose a reliable last-modified timestamp, changes outside the lookback window cannot be automatically detected. The initial window size is based on the current data volume and can be adjusted as source behavior is better understood.
+- **Historical Backfill**: Support manual re-ingestion of specified historical date ranges to recover missing records or capture updates outside the lookback window. Backfill operations should not modify the daily ingestion watermark.
+- **Deduplication and Idempotency**: Use OBJECTID as the source record key and preserve the extracted records in the raw storage layer. Resolve overlapping records during transformation by retaining the latest ingested version of each record. Ensure that batch retries and overlapping ingestion windows do not introduce duplicate records into the curated dataset.
+- **Schema Change Handling**: Detect upstream column changes with a Glue Crawler or Schema Registry and send an alert, so the pipeline does not break silently.
+- **Quarantine Storage**: Do not discard rows that fail data quality checks. Write them to a separate S3 path (quarantine) together with the rejection reason.
+- **Partition Design**: Document why the pipeline partitions by report month, and compare Athena scan volume before and after the Parquet conversion.
 ### Security and Operations
 
 - **IaC**: Define the entire infrastructure with AWS CDK or CloudFormation.
@@ -40,7 +42,10 @@ This project will build a scheduled AWS batch pipeline that turns public Atlanta
 - [ ] Publish the curated Parquet dataset and save example Athena queries.
 - [ ] Schedule ingestion and use AWS Step Functions to run transformation after successful ingestion.
 - [ ] Verify that retrying a batch or rerunning a backfill produces consistent results without appending duplicate records.
-- [ ] Implement the incremental ingestion watermark and verify that two consecutive runs create no duplicates.
+- [x] Implement incremental ingestion and verify watermark persistence, duplicate execution prevention, missed-window recovery, failure handling, and valid empty responses.
+- [ ] Implement a configurable lookback window to capture late-arriving and updated records.
+- [ ] Verify that overlapping ingestion windows do not introduce duplicate records into the curated dataset.
+- [ ] Support historical backfill without modifying the daily ingestion watermark.
 - [ ] Feed deliberately bad data through the pipeline and verify that the quality check fails, rows land in quarantine, and an SNS alert is sent.
 - [ ] Verify that a single `cdk deploy` recreates the entire environment.
 - [ ] Include an architecture diagram and the Athena scan-volume comparison in the README.
@@ -68,7 +73,10 @@ This project will build a scheduled AWS batch pipeline that turns public Atlanta
 
 ### 설계 결정
 
-- **증분 수집**: 마지막으로 성공한 신고일(워터마크)을 저장해 두고, 다음 실행은 그 이후 데이터부터 가져온다. 워터마크는 S3 또는 SSM Parameter Store에 보관한다.
+- **증분 수집 (Incremental Ingestion)**: ReportDate를 증분 수집 기준 컬럼으로 사용하고, 마지막으로 성공한 수집 범위의 종료 시점(UTC)을 워터마크로 관리한다. 데이터 수집, 레코드 키 검증 및 원본 데이터 저장이 성공했거나 정상적인 0건 응답을 받은 경우에만 워터마크를 갱신한다. 개발 환경에서는 로컬 JSON 파일에 저장하고, AWS 배포 시 S3 또는 SSM Parameter Store로 이전한다.
+- **과거 데이터 재조회 (Lookback Window)**: 지연 등록 및 과거 데이터 수정에 대응하기 위해 설정 가능한 30일의 Lookback Window를 적용한다. 원본 API에서 신뢰할 수 있는 최종 수정 시점 컬럼을 제공하지 않으므로, Lookback Window 범위 밖에서 발생한 변경 사항은 자동으로 감지할 수 없다. 초기 기간은 현재 데이터 수집량을 기준으로 설정하며, 향후 원본 데이터의 변경 특성에 따라 조정할 수 있다.
+- **과거 데이터 재수집 (Historical Backfill)**: 누락된 데이터를 복구하거나 Lookback Window 범위 밖의 변경 사항을 반영하기 위해 특정 과거 날짜 범위를 지정하여 수동으로 재수집할 수 있도록 한다. Backfill 실행은 일일 증분 수집 워터마크에 영향을 주지 않도록 설계한다.
+- **중복 제거 및 멱등성 (Deduplication & Idempotency)**: OBJECTID를 원본 레코드 식별 키로 사용하고, 수집한 데이터는 원본 저장 계층에 보존한다. 변환 단계에서 동일한 레코드의 가장 최근 수집 버전을 유지하여 중복을 제거한다. 배치 재시도 및 수집 기간 중복에도 최종 분석용 데이터셋에 중복 레코드가 발생하지 않도록 한다.
 - **스키마 변경 대응**: API 컬럼이 바뀌어도 파이프라인이 깨지지 않도록 Glue Crawler 또는 Schema Registry로 변경을 감지하고 알림을 보낸다.
 - **격리 저장**: 품질 검사에서 제외된 행은 버리지 않고 별도 S3 경로(quarantine)에 이유와 함께 저장한다.
 - **파티션 설계**: 신고 월 파티션을 쓰는 이유와 Athena 스캔량 절감 효과를 Parquet 전환 전후로 비교해 기록한다.
@@ -87,7 +95,10 @@ This project will build a scheduled AWS batch pipeline that turns public Atlanta
 - [ ] 분석용 Parquet 데이터셋을 만들고 Athena 예제 쿼리를 저장한다.
 - [ ] 수집을 예약하고, AWS Step Functions로 수집 성공 후 변환이 시작되도록 연결한다.
 - [ ] 같은 배치를 재시도하거나 과거 데이터를 다시 적재해도 중복 행 없이 일관된 결과가 나오는지 확인한다.
-- [ ] 증분 수집 워터마크를 구현하고, 두 번 연속 실행해도 중복이 없는지 확인한다.
+- [x] 증분 수집을 구현하고 워터마크 저장, 중복 실행 방지, 미수집 기간 복구, 수집 실패 처리 및 정상적인 0건 응답 처리를 검증한다.
+- [ ] 지연 등록 및 수정 데이터에 대응하기 위해 설정 가능한 Lookback Window를 구현한다.
+- [ ] 수집 기간이 중복되어도 최종 분석용 데이터셋에 중복 레코드가 발생하지 않는지 검증한다.
+- [ ] 일일 증분 수집 워터마크에 영향을 주지 않는 과거 데이터 Backfill 기능을 구현한다.
 - [ ] 의도적으로 잘못된 데이터를 넣어 품질 검사 실패 → quarantine 저장 → SNS 알림까지 동작하는지 확인한다.
 - [ ] `cdk deploy` 한 번으로 전체 환경이 재현되는지 확인한다.
 - [ ] 아키텍처 다이어그램과 Athena 스캔량 비교 결과를 README에 포함한다.
