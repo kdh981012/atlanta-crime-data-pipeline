@@ -8,19 +8,29 @@ from zoneinfo import ZoneInfo
 import json
 from pathlib import Path
 
+import time # Retry 전 대기 시간 적용
+import random # Jitter 적용
+
 # Configuration 
 url = "https://services3.arcgis.com/Et5Qfajgiyosiw4d/ArcGIS/rest/services/OpenDataWebsite_Crime_view/FeatureServer/0/query"
-atlanta_tz = ZoneInfo("America/New_York")
-page_size = 2000
-timeout = 10
+# 5.1 Data Ingestion Dynamic Parameter
+atlanta_tz = ZoneInfo("America/New_York") # Atlanta 현지 시간대 설정
+# 5.2 API Pagination 
+page_size = 2000 # API 호출 1회당 요청할 최대 레코드 수 
+timeout = 10 # API 연결 및 응답 대기 제한 시간 (초)
 # 5.3 OBJECTID & Record Key Validation 
-record_key = "OBJECTID"
+record_key = "OBJECTID" # 원본 케로드 식별 및 중복 검증 기준 컬럼 
 # 5.4 Watermark 
-base_dir = Path(__file__).resolve().parent
-watermark_file = base_dir / "watermark.json"
-output_dir = base_dir / "raw"
+base_dir = Path(__file__).resolve().parent # 현재 Python 스크립트가 위치한 디렉토리
+watermark_file = base_dir / "watermark.json" # 마지막 성공 수집 종료 시점 저장 파일
+output_dir = base_dir / "raw" # 수집한 원본 csv 파일 저장 경로
 # 5.5 Lookback 
 lookback_days = 30
+#5.6 Retry 
+max_retries = 3 # 최초 호출 실패 후 최대 재시도 횟수
+initial_delay = 1 # 최초 재시도 대기 시간 (초)
+retry_status_codes = {429, 500, 502, 503, 504} # 재시도할 HTTP 오류
+non_retry_status_codes = {400, 401, 403, 404} # 즉시 실패 처리할 HTTP 오류
 
 # 5.1 Date Ingestion Dynamic Parameter
 def get_date_range(target_date=None):
@@ -67,55 +77,42 @@ def fetch_atlanta_crime(start_utc, end_utc):
         "f": "json" # 형식
     }
     
-    try:
-        while True:
+    while True:
 
-            params["resultOffset"] = offset
-            response = requests.get( # GET 요청으로 데이터 가져옴
-                url, 
-                params=params,  # 위 params 같이 보내기
-                timeout=10 #10초 안에 응답 없으면 포기
-            ) # API 호출
+        params["resultOffset"] = offset
 
-            # HTTP Error
-            if response.status_code != 200: # HTTP 에러 (서버가 응답 실패)
-                print(f"API Error: {response.status_code}")
-                return None
-            
-            data = response.json()
+        # 5.6 API Request with Retry
+        response = request_with_retry(params)
 
-            # ArcGIS reponse Error
-            if "error" in data: # 응답은 왔는데 안에 에러 담겨 있는 경우
-                print(f"Response Error: {data['error']}")
-                return None
-            
-            # Extract Records
-            features = data["features"]
-            records = [f["attributes"] for f in features]
-            
-            # Pagination Information 
-            print("Offset:", offset)
-            print("exceededTransferLimit:", data.get("exceededTransferLimit"))
-            print("Rows:", len(data["features"]))
-
-            # Append Records
-            all_records.extend(records)
-
-            # Check whether more pages exist
-            if not data.get("exceededTransferLimit", False):
-                break
-
-            offset += page_size
-
-        return pd.DataFrame(all_records)
-
-    except requests.exceptions.ConnectionError:
-        print("Network Connection Fail")
-        return None
-
-    except requests.exceptions.Timeout:
-            print("Timeout")
+        if response is None:
             return None
+        
+        data = response.json()
+
+        # ArcGIS reponse Error
+        if "error" in data: # 응답은 왔는데 안에 에러 담겨 있는 경우
+            print(f"Response Error: {data['error']}")
+            return None
+        
+        # Extract Records
+        features = data["features"]
+        records = [f["attributes"] for f in features]
+        
+        # Pagination Information 
+        print("Offset:", offset)
+        print("exceededTransferLimit:", data.get("exceededTransferLimit"))
+        print("Rows:", len(data["features"]))
+
+        # Append Records
+        all_records.extend(records)
+
+        # Check whether more pages exist
+        if not data.get("exceededTransferLimit", False):
+            break
+
+        offset += page_size
+
+    return pd.DataFrame(all_records)
 
 # 5.3 OBJECTID & Record Key Validation 
 def validate_record_key(df):
@@ -156,6 +153,54 @@ def save_watermark(end_utc):
         json.dump(data, f, indent=4)
 
     print("Watermark saved: ", end_utc)
+
+# 5.6 Retry & Expotential Backoff
+def request_with_retry(params):
+    for attempt in range(max_retries + 1):
+        try:
+            response = requests.get(
+                url,
+                params=params,
+                timeout=timeout
+            )
+
+            # Success
+            if response.status_code == 200:
+                return response
+
+            # Non-Retryable HTTP Error
+            elif response.status_code in non_retry_status_codes:
+                print(f"Non-Retryable HTTP Error: {response.status_code}")
+                return None
+
+            # Retryable HTTP Error
+            elif response.status_code in retry_status_codes:
+                print(f"Retryable HTTP Error: {response.status_code}")
+
+            # Other HTTP Error
+            else:
+                print(f"Unexpected HTTP Error: {response.status_code}")
+                return None
+
+        except requests.exceptions.ConnectionError:
+            print("Network Connection Fail")
+        except requests.exceptions.Timeout:
+            print("Timeout")
+
+
+        # Maximum Retry Check 
+        if attempt == max_retries:
+            print("Maximum retires exceeded")
+            return None
+
+        # Exponential Backoff & Jitter
+        delay = initial_delay * (2 ** attempt)
+        jitter = random.uniform(0, 1) # 무작위 대기 시간 
+        wait_time = delay + jitter
+
+        print(f"Retry {attempt + 1}/{max_retries} in {wait_time: .2f} seconds")
+        time.sleep(wait_time)
+
 
 # Main 
 def main():
