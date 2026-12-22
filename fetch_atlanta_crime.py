@@ -14,6 +14,8 @@ import random # Jitter 적용
 import logging # 로그 기록 및 관리 
 import traceback # 오류 발생 경로 기록
 
+import boto3
+
 # Configuration 
 url = "https://services3.arcgis.com/Et5Qfajgiyosiw4d/ArcGIS/rest/services/OpenDataWebsite_Crime_view/FeatureServer/0/query"
 # 5.1 Data Ingestion Dynamic Parameter
@@ -40,7 +42,9 @@ logging.basicConfig(
     format="%(message)s"
 )
 logger = logging.getLogger(__name__)
-
+#  6 AWS Foundation & S3
+s3_bucket = "atlanta-crime-data-pipeline-dev"
+s3_region = "us-east-1"
 
 # 5.1 Date Ingestion Dynamic Parameter
 def get_date_range(target_date=None):
@@ -266,6 +270,9 @@ def log_event(level, event, **kwargs):
 
 # Main 
 def main():
+    # 6.6 Processing Date
+    processing_date = datetime.now(atlanta_tz).date()
+
     # 5.1 Data Ingestion Dynamic Parameter
     start_utc, end_utc = get_date_range()
 
@@ -332,9 +339,6 @@ def main():
     # 5.3 OBJECTID & Record Key Validation
     validate_record_key(df)
 
-    # 5.3 OBJECTID & Record Key Validation 
-    validate_record_key(df)
-
     log_event(
         logging.INFO,
         "ingestion_completed",
@@ -357,6 +361,15 @@ def main():
         "raw_csv_saved",
         file_path=batch_file
     )
+
+    # 6.6 Processing Date Based Object Key
+    object_key = (
+        f"raw/processing_date={processing_date:%Y-%m-%d}/"
+        "atlanta_crime.csv"
+    )
+
+    # 6.5 Raw CSV Upload to S3
+    upload_to_s3(batch_file, object_key)
 
     # 5.4 Save Watermark 
     save_watermark(end_utc)
@@ -414,7 +427,42 @@ def validate_record_count(expected_count, actual_count):
         actual_count=actual_count
     )
 
+# 6.5 Raw CSV Upload
+def upload_to_s3(file_path, object_key):
+    try:
+        s3 = boto3.client(
+            "s3", # S3 Client 생성
+            region_name=s3_region 
+        )
+        s3.upload_file( # 로컬 CSV 를 S3 에 업로드
+            str(file_path), # Path 객체를 문자열로 변환
+            s3_bucket,
+            object_key,
+            ExtraArgs={ # Object Metadata 설정
+                "ContentType": "text/csv" # CSV 파일 형식 명시 
+            }
+        )
+        log_event(
+            logging.INFO,
+            "s3_upload_completed",
+            bucket=s3_bucket,
+            object_key=object_key,
+            file_size=file_path.stat().st_size # 파일 크기 확인
+        )
+
+    except Exception as e:
+        log_event(
+            logging.ERROR,
+            "s3_upload_failed",
+            bucket=s3_bucket,
+            object_key=object_key,
+            error_type=type(e).__name__,
+            error_message=str(e)
+        )
+        raise # 업로드 실패 시 실행 중단 및 Watermark 갱신 방지
+
 if __name__ == "__main__":
+
     # 5.7 Execution Time
     start_time = time.perf_counter()
 
